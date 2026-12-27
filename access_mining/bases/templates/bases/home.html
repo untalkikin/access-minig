@@ -1,0 +1,48 @@
+{% extends "base/base.html" %}
+{% block titulo %}Inicio{% endblock %}
+{% block contenido %}
+<h1 class="h3 mb-4">Hola, {{ user.first_name|default:user.email }}</h1>
+
+{% if user.empresa_responsable %}
+  {% with e=user.empresa_responsable %}
+  {% if e.estado != "APROBADA" %}
+    <div class="alert alert-warning">
+      Tu empresa <strong>{{ e }}</strong> esta: <strong>{{ e.get_estado_display }}</strong>.
+      {% if e.motivo_estado %}<br>Motivo: {{ e.motivo_estado }}{% endif %}
+      {% if e.estado == "PENDIENTE" %}<br>Te avisaremos por correo cuando la mina la apruebe.{% endif %}
+    </div>
+  {% endif %}
+  {% endwith %}
+{% endif %}
+
+<div class="row g-3">
+  {% if user.empresa_responsable %}
+  <div class="col-md-4"><a class="card h-100 text-decoration-none" href="{% url 'proveedores:trabajadores' %}"><div class="card-body">
+    <i class="bi bi-people fs-2 text-primary"></i><h2 class="h5 mt-2">Mi personal</h2>
+    <p class="text-muted mb-0">Registra a quienes entraran a la mina y asignales su capacitacion.</p>
+  </div></a></div>
+  {% endif %}
+  {% if user.persona %}
+  <div class="col-md-4"><a class="card h-100 text-decoration-none" href="{% url 'capacitacion:mis_cursos' %}"><div class="card-body">
+    <i class="bi bi-play-circle fs-2 text-primary"></i><h2 class="h5 mt-2">Mis cursos</h2>
+    <p class="text-muted mb-0">Ve el video de seguridad y presenta tu examen.</p>
+  </div></a></div>
+  <div class="col-md-4"><a class="card h-100 text-decoration-none" href="{% url 'capacitacion:mis_certificaciones' %}"><div class="card-body">
+    <i class="bi bi-qr-code fs-2 text-primary"></i><h2 class="h5 mt-2">Mis pases QR</h2>
+    <p class="text-muted mb-0">Muestra tu codigo en caseta para entrar.</p>
+  </div></a></div>
+  {% endif %}
+  {% if user.es_guardia or user.es_admin_mina %}
+  <div class="col-md-4"><a class="card h-100 text-decoration-none" href="{% url 'acceso:caseta' %}"><div class="card-body">
+    <i class="bi bi-upc-scan fs-2 text-primary"></i><h2 class="h5 mt-2">Caseta</h2>
+    <p class="text-muted mb-0">Escanear QR de entrada y salida.</p>
+  </div></a></div>
+  {% endif %}
+  {% if user.is_staff %}
+  <div class="col-md-4"><a class="card h-100 text-decoration-none" href="{% url 'admin:index' %}"><div class="card-body">
+    <i class="bi bi-gear fs-2 text-primary"></i><h2 class="h5 mt-2">Administracion</h2>
+    <p class="text-muted mb-0">Aprobar empresas, cargar videos y examenes.</p>
+  </div></a></div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base/base.html" %}
+{% block titulo %}Examen: {{ inscripcion.curso }}{% endblock %}
+{% block contenido %}
+<h1 class="h3">Examen: {{ inscripcion.curso }}</h1>
+<p class="text-muted">{{ preguntas|length }} preguntas &middot; aprobatorio: {{ inscripcion.curso.calificacion_minima }}/100.
+{% if inscripcion.curso.intentos_maximos %}Intento {{ inscripcion.intentos_usados|add:1 }} de {{ inscripcion.curso.intentos_maximos }}; si no apruebas en esos intentos deberas ver el video otra vez.{% endif %}</p>
+<form method="post" id="examen">
+  {% csrf_token %}
+  <input type="hidden" name="intento" value="{{ intento.pk }}">
+  {% for p in preguntas %}
+  <fieldset class="card shadow-sm mb-3"><div class="card-body">
+    <legend class="h6">{{ forloop.counter }}. {{ p.texto|linebreaksbr }}</legend>
+    {% for o in p.opciones %}
+      <div class="form-check">
+        <input class="form-check-input" type="radio" name="p_{{ p.id }}" id="o_{{ o.id }}" value="{{ o.id }}" required>
+        <label class="form-check-label" for="o_{{ o.id }}">{{ o.texto }}</label>
+      </div>
+    {% endfor %}
+  </div></fieldset>
+  {% endfor %}
+  <button class="btn btn-primary btn-lg" onclick="return confirm('Enviar respuestas? No podras cambiarlas.');">Enviar respuestas</button>
+</form>
+{% endblock %}

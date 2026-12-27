@@ -1,0 +1,25 @@
+{% extends "base/base.html" %}
+{% block titulo %}Resultado{% endblock %}
+{% block contenido %}
+<div class="text-center py-4">
+  {% if intento.aprobado %}
+    <i class="bi bi-patch-check-fill text-success" style="font-size:4rem"></i>
+    <h1 class="h3 mt-2">Aprobaste con {{ intento.calificacion|floatformat:0 }}</h1>
+    <p>{{ intento.aciertos }} de {{ intento.total }} respuestas correctas.</p>
+    <p class="text-muted">Te enviamos tu pase QR a <strong>{{ intento.inscripcion.persona.email }}</strong>. Tambien lo puedes ver aqui.</p>
+    <a class="btn btn-primary btn-lg" href="{% url 'capacitacion:mis_certificaciones' %}"><i class="bi bi-qr-code"></i> Ver mi pase</a>
+  {% else %}
+    <i class="bi bi-x-circle-fill text-danger" style="font-size:4rem"></i>
+    <h1 class="h3 mt-2">No aprobaste: {{ intento.calificacion|floatformat:0 }}</h1>
+    <p>{{ intento.aciertos }} de {{ intento.total }} correctas; necesitas {{ intento.inscripcion.curso.calificacion_minima }}.</p>
+    {% if intento.inscripcion.estado == "VIDEO" %}
+      <p class="text-muted">Agotaste tus intentos: debes ver el video otra vez antes de volver a presentar.</p>
+      <a class="btn btn-primary" href="{% url 'capacitacion:curso' intento.inscripcion.pk %}">Ver el video</a>
+    {% else %}
+      {% if intentos_restantes is not None %}<p class="text-muted">Te quedan {{ intentos_restantes }} intento(s).</p>{% endif %}
+      <a class="btn btn-primary" href="{% url 'capacitacion:examen' intento.inscripcion.pk %}">Intentar de nuevo</a>
+      <a class="btn btn-link" href="{% url 'capacitacion:curso' intento.inscripcion.pk %}">Repasar el video</a>
+    {% endif %}
+  {% endif %}
+</div>
+{% endblock %}

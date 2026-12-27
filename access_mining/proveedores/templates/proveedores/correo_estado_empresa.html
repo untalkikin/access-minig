@@ -1,0 +1,12 @@
+{% extends "base/correo.html" %}
+{% block contenido %}
+<p>Hola {{ empresa.responsable.first_name }},</p>
+<p>El registro de <strong>{{ empresa.razon_social }}</strong> ahora esta: <strong>{{ empresa.get_estado_display }}</strong>.</p>
+{% if empresa.motivo_estado %}<p>Motivo: {{ empresa.motivo_estado }}</p>{% endif %}
+{% if empresa.estado == "APROBADA" %}
+<p>Ya puedes registrar a tu personal para que tome la capacitacion de seguridad:</p>
+<p><a href="{{ site_url }}/proveedores/trabajadores/">Ir a Mi personal</a></p>
+{% elif empresa.estado == "SUSPENDIDA" %}
+<p>Mientras la suspension siga vigente, los pases QR de tu personal no seran validos en caseta.</p>
+{% endif %}
+{% endblock %}

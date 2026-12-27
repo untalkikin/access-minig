@@ -1,0 +1,10 @@
+{% extends "base/correo.html" %}
+{% block contenido %}
+<p>Nueva empresa proveedora pendiente de aprobacion:</p>
+<ul>
+  <li><strong>{{ empresa.razon_social }}</strong> ({{ empresa.rfc }})</li>
+  <li>Giro: {{ empresa.giro }}</li>
+  <li>Responsable: {{ empresa.responsable.get_full_name }} &lt;{{ empresa.responsable.email }}&gt;</li>
+</ul>
+<p><a href="{{ site_url }}/admin/proveedores/empresaproveedora/{{ empresa.pk }}/change/">Revisar en el administrador</a></p>
+{% endblock %}

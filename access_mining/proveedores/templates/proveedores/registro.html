@@ -1,0 +1,31 @@
+{% extends "base/base.html" %}
+{% block titulo %}Registro de proveedor{% endblock %}
+{% block contenido %}
+<h1 class="h3">Registro de empresa proveedora</h1>
+<p class="text-muted">La mina revisara tu solicitud. Cuando sea aprobada podras registrar a tu personal para que tome la capacitacion de seguridad en linea.</p>
+<form method="post" class="card shadow-sm"><div class="card-body p-4">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="alert alert-danger">{{ form.non_field_errors|join:" " }}</div>{% endif %}
+  <h2 class="h5">Datos de la empresa</h2>
+  <div class="row">
+    {% for campo in form %}{% if forloop.counter0 < 7 %}
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }}{% if campo.field.required %} <span class="text-danger">*</span>{% endif %}</label>
+        {{ campo }}{% if campo.help_text %}<div class="form-text">{{ campo.help_text }}</div>{% endif %}
+        {% for e in campo.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    {% endif %}{% endfor %}
+  </div>
+  <h2 class="h5 mt-2">Responsable (sera tu usuario)</h2>
+  <div class="row">
+    {% for campo in form %}{% if forloop.counter0 >= 7 %}
+      <div class="col-md-6 mb-3">
+        <label class="form-label" for="{{ campo.id_for_label }}">{{ campo.label }} <span class="text-danger">*</span></label>
+        {{ campo }}
+        {% for e in campo.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+      </div>
+    {% endif %}{% endfor %}
+  </div>
+  <button class="btn btn-primary">Enviar solicitud</button>
+</div></form>
+{% endblock %}

@@ -28,3 +28,7 @@ dist/
 db.sqlite3
 db.sqlite3-journal
 staticfiles/
+
+# Archivos subidos (videos, fotos) y estaticos recolectados
+media/
+access_mining/media/

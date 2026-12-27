@@ -1,0 +1,70 @@
+{% load static %}<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}Capacitacion de seguridad{% endblock %} | {{ mina.nombre }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root { --bs-primary: #c25e00; --bs-primary-rgb: 194, 94, 0; }
+    .btn-primary { --bs-btn-bg: #c25e00; --bs-btn-border-color: #c25e00; --bs-btn-hover-bg: #9e4c00; --bs-btn-hover-border-color: #9e4c00; --bs-btn-active-bg: #9e4c00; }
+    .navbar { background: #1f2328; }
+    body { background: #f5f6f8; }
+    /* Formularios de Django sin clases (p.ej. contrasena) */
+    main form input:not([class]):not([type=hidden]), main form select:not([class]) {
+      display: block; width: 100%; padding: .375rem .75rem; border: 1px solid #dee2e6; border-radius: .375rem;
+    }
+  </style>
+  {% block head %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-expand-md navbar-dark mb-4">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'bases:home' %}">
+      {% if mina.logo %}<img src="{{ mina.logo.url }}" alt="" height="28">{% else %}<i class="bi bi-cone-striped"></i>{% endif %}
+      {{ mina.nombre }}
+    </a>
+    {% if user.is_authenticated %}
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"><span class="navbar-toggler-icon"></span></button>
+    <div class="collapse navbar-collapse" id="menu">
+      <ul class="navbar-nav me-auto">
+        {% if user.empresa_responsable %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'proveedores:trabajadores' %}">Mi personal</a></li>
+        {% endif %}
+        {% if user.persona %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'capacitacion:mis_cursos' %}">Mis cursos</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'capacitacion:mis_certificaciones' %}">Mis pases QR</a></li>
+        {% endif %}
+        {% if user.es_guardia or user.es_admin_mina %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'acceso:caseta' %}">Caseta</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'acceso:dentro' %}">Dentro de la mina</a></li>
+        {% endif %}
+        {% if user.is_staff %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'admin:index' %}">Administracion</a></li>
+        {% endif %}
+      </ul>
+      <form method="post" action="{% url 'bases:logout' %}" class="d-flex">
+        {% csrf_token %}
+        <span class="navbar-text me-3 small">{{ user }}</span>
+        <button class="btn btn-outline-light btn-sm">Salir</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+
+<main class="container pb-5">
+  {% for m in messages %}
+    <div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show">
+      {{ m }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+  {% endfor %}
+  {% block contenido %}{% endblock %}
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="{% static 'js/api.js' %}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

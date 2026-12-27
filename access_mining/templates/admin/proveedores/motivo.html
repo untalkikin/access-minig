@@ -1,0 +1,15 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>{{ titulo }}</h1>
+<p>Empresas:</p>
+<ul>{% for e in empresas %}<li>{{ e }} ({{ e.rfc }})</li>{% endfor %}</ul>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  {% for e in empresas %}<input type="hidden" name="{{ checkbox }}" value="{{ e.pk }}">{% endfor %}
+  <input type="hidden" name="action" value="{{ accion }}">
+  <input type="hidden" name="aplicar" value="1">
+  <input type="submit" value="Confirmar" class="default">
+  <a href="." class="button">Cancelar</a>
+</form>
+{% endblock %}

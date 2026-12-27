@@ -1,0 +1,85 @@
+{% extends "base/base.html" %}
+{% block titulo %}{{ inscripcion.curso }}{% endblock %}
+{% block contenido %}
+{% with c=inscripcion.curso %}
+<a href="{% url 'capacitacion:mis_cursos' %}" class="small">&larr; Mis cursos</a>
+<h1 class="h3 mt-2">{{ c.nombre }}</h1>
+<p class="text-muted">{{ c.descripcion }}</p>
+
+{% if inscripcion.estado == "APROBADA" %}
+  <div class="alert alert-success">Ya aprobaste este curso. <a href="{% url 'capacitacion:mis_certificaciones' %}">Ver mi pase QR</a></div>
+  <form method="post" action="{% url 'capacitacion:renovar' inscripcion.pk %}">{% csrf_token %}
+    <button class="btn btn-outline-secondary btn-sm">Volver a tomarlo (renovar certificacion)</button>
+  </form>
+{% else %}
+  <div class="ratio ratio-16x9 bg-dark rounded overflow-hidden mb-3">
+    <video id="video" controls controlslist="nodownload noplaybackrate" disablepictureinpicture playsinline preload="metadata"
+      src="{{ c.video.url }}"></video>
+  </div>
+  <div class="d-flex align-items-center gap-3">
+    <div class="progress flex-grow-1" style="height:10px"><div id="barra" class="progress-bar" style="width:{{ inscripcion.porcentaje_visto }}%"></div></div>
+    <span id="porcentaje" class="small text-muted">{{ inscripcion.porcentaje_visto }}%</span>
+  </div>
+  <p class="small text-muted mt-2">Debes ver al menos el {{ c.porcentaje_video_requerido }}% del video. No se puede adelantar mas alla de lo que ya viste; si cierras la pagina, continuas donde te quedaste.</p>
+  <div id="aviso" class="alert alert-warning d-none"></div>
+  <a id="btn-examen" href="{% url 'capacitacion:examen' inscripcion.pk %}" class="btn btn-primary btn-lg {% if inscripcion.estado != 'EXAMEN' %}d-none{% endif %}">
+    <i class="bi bi-pencil-square"></i> Presentar examen
+  </a>
+{% endif %}
+{% endwith %}
+{% endblock %}
+
+{% block scripts %}
+{% if inscripcion.estado != "APROBADA" %}
+<script>
+(function () {
+  const video = document.getElementById("video");
+  const url = "{% url 'api:inscripcion-avance' inscripcion.pk %}";
+  const LATIDO_MS = 10000;
+  let acreditado = {{ inscripcion.segundos_vistos }};   // lo que el servidor reconoce
+  let estado = "{{ inscripcion.estado }}";
+  let enviando = false;
+
+  video.addEventListener("loadedmetadata", () => {
+    if (acreditado > 0 && acreditado < video.duration - 2) video.currentTime = acreditado;
+  });
+  // Sin adelantar: solo se puede ir hasta lo ya acreditado (retroceder si).
+  video.addEventListener("seeking", () => {
+    if (video.currentTime > acreditado + 2) video.currentTime = acreditado;
+  });
+  video.addEventListener("ratechange", () => { if (video.playbackRate !== 1) video.playbackRate = 1; });
+
+  async function latido() {
+    if (enviando || estado !== "VIDEO") return;
+    enviando = true;
+    try {
+      const r = await api.post(url, { posicion: video.currentTime });
+      acreditado = Math.max(acreditado, r.segundos_vistos);
+      estado = r.estado;
+      document.getElementById("barra").style.width = r.porcentaje_visto + "%";
+      document.getElementById("porcentaje").textContent = r.porcentaje_visto + "%";
+      document.getElementById("aviso").classList.add("d-none");
+      if (estado === "EXAMEN") document.getElementById("btn-examen").classList.remove("d-none");
+    } catch (e) {
+      const aviso = document.getElementById("aviso");
+      aviso.textContent = "No pudimos guardar tu avance (" + e.message + "). Revisa tu conexion; el video sigue.";
+      aviso.classList.remove("d-none");
+    } finally {
+      enviando = false;
+    }
+  }
+
+  let timer = null;
+  video.addEventListener("play", () => { latido(); timer = setInterval(latido, LATIDO_MS); });
+  video.addEventListener("pause", () => { clearInterval(timer); latido(); });
+  video.addEventListener("ended", () => { clearInterval(timer); latido(); });
+  // Mientras se reproduce, el avance local tambien permite moverse dentro de lo visto.
+  video.addEventListener("timeupdate", () => {
+    if (!video.seeking && video.currentTime <= acreditado + LATIDO_MS / 1000 + 3) {
+      acreditado = Math.max(acreditado, Math.floor(video.currentTime));
+    }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

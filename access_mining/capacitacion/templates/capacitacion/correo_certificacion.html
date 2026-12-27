@@ -1,0 +1,15 @@
+{% extends "base/correo.html" %}
+{% block contenido %}
+<p>Hola {{ cert.persona.nombre }},</p>
+<p>Aprobaste la capacitacion <strong>{{ cert.curso }}</strong> con calificacion {{ cert.calificacion|floatformat:0 }}.</p>
+<p>Este es tu <strong>pase de acceso</strong>. Muestralo en caseta (impreso o en tu celular) junto con una identificacion oficial:</p>
+<p style="text-align:center;margin:24px 0;"><img src="cid:qr" alt="Codigo QR de acceso" width="240" height="240"></p>
+<table role="presentation" style="width:100%;font-size:14px;">
+  <tr><td style="color:#6b7280;">Nombre</td><td><strong>{{ cert.persona.nombre_completo }}</strong></td></tr>
+  <tr><td style="color:#6b7280;">Empresa</td><td>{{ cert.persona.empresa }}</td></tr>
+  <tr><td style="color:#6b7280;">Folio</td><td>{{ cert.folio }}</td></tr>
+  <tr><td style="color:#6b7280;">Vigente hasta</td><td>{{ cert.vence|date:"d/m/Y" }}</td></tr>
+</table>
+{% if mina.mensaje_correo %}<p style="margin-top:20px;">{{ mina.mensaje_correo|linebreaksbr }}</p>{% endif %}
+<p style="font-size:13px;color:#6b7280;margin-top:20px;">No compartas este codigo: es personal. Si crees que alguien mas lo tiene, genera uno nuevo desde "Mis pases QR".</p>
+{% endblock %}

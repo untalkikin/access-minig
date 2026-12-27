@@ -1,0 +1,7 @@
+Hola,
+
+Recibimos una solicitud para restablecer tu contrasena. Entra a este enlace:
+
+{{ protocol }}://{{ domain }}{% url 'cuentas:activar' uidb64=uid token=token %}
+
+Si no fuiste tu, ignora este correo.

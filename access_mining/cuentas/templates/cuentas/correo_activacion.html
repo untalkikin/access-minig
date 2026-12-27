@@ -1,0 +1,11 @@
+{% extends "base/correo.html" %}
+{% block contenido %}
+<p>Hola {{ usuario.first_name }},</p>
+<p>Tu empresa te registro para entrar a <strong>{{ mina.nombre }}</strong>. Antes de tu visita debes tomar la
+capacitacion de seguridad en linea; al aprobarla recibiras un codigo QR para entrar sin esperas en caseta.</p>
+<p>Primero define tu contrasena:</p>
+<p style="text-align:center;margin:28px 0;">
+  <a href="{{ enlace }}" style="background:#c25e00;color:#ffffff;padding:12px 24px;border-radius:6px;text-decoration:none;font-weight:bold;">Activar mi cuenta</a>
+</p>
+<p style="font-size:13px;color:#6b7280;">Si el boton no funciona, copia este enlace: {{ enlace }}<br>El enlace caduca en 3 dias.</p>
+{% endblock %}

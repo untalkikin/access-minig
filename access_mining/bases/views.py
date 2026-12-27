@@ -1,44 +1,64 @@
-from django.shortcuts import render
-from django.http import HttpResponseRedirect, JsonResponse
-from django.urls import reverse_lazy
-
-from django.contrib.auth.mixins import LoginRequiredMixin,\
-     PermissionRequiredMixin
+from django.contrib.auth.mixins import LoginRequiredMixin
+from django.shortcuts import redirect
 from django.views import generic
 
-from .models import Idioma
 
-class MixinFormInvalid:
-    def form_invalid(self,form):
-        response = super().form_invalid(form)
-        if self.request.is_ajax():
-            return JsonResponse(form.errors, status=400)
-        else:
-            return response
+class SinPrivilegios(LoginRequiredMixin):
+    """Base de las vistas web con control por rol.
 
-class SinPrivilegios(LoginRequiredMixin, PermissionRequiredMixin, MixinFormInvalid):
-    login_url = 'bases:login'
-    raise_exception=False
-    redirect_field_name="redirecto_to"
+    Cada subclase define `tiene_acceso(usuario)`. Sin sesion -> login;
+    con sesion pero sin permiso -> pagina "sin privilegios".
+    """
 
-    def handle_no_permission(self):
-        from django.contrib.auth.models import AnonymousUser
-        if not self.request.user==AnonymousUser():
-            self.login_url='bases:sin_privilegios'
-        return HttpResponseRedirect(reverse_lazy(self.login_url))
+    login_url = "bases:login"
+
+    def tiene_acceso(self, usuario):
+        return True
+
+    def dispatch(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return self.handle_no_permission()
+        if not self.tiene_acceso(request.user):
+            return redirect("bases:sin_privilegios")
+        return super().dispatch(request, *args, **kwargs)
 
 
-class Home(LoginRequiredMixin, generic.TemplateView):
-    template_name = 'bases/home.html'
-    login_url='bases:login'
+class ResponsableMixin(SinPrivilegios):
+    def tiene_acceso(self, usuario):
+        return hasattr(usuario, "empresa_responsable")
+
+    @property
+    def empresa(self):
+        return self.request.user.empresa_responsable
+
+
+class PersonaMixin(SinPrivilegios):
+    def tiene_acceso(self, usuario):
+        return hasattr(usuario, "persona") and usuario.persona.activo
+
+    @property
+    def persona(self):
+        return self.request.user.persona
+
+
+class GuardiaMixin(SinPrivilegios):
+    def tiene_acceso(self, usuario):
+        return usuario.es_guardia or usuario.es_admin_mina
+
+
+class Home(SinPrivilegios, generic.TemplateView):
+    template_name = "bases/home.html"
+
+    def get(self, request, *args, **kwargs):
+        u = request.user
+        # Atajos: quien tiene un solo papel va directo a su pantalla.
+        if u.es_guardia:
+            return redirect("acceso:caseta")
+        if u.es_trabajador and hasattr(u, "persona"):
+            return redirect("capacitacion:mis_cursos")
+        return super().get(request, *args, **kwargs)
 
 
 class HomeSinPrivilegios(LoginRequiredMixin, generic.TemplateView):
     login_url = "bases:login"
-    template_name="bases/sin_privilegios.html"
-
-
-class IdiomaList(generic.ListView):
-    template_name = "bases/idiomas.html"
-    model = Idioma
-    context_object_name="obj"
+    template_name = "bases/sin_privilegios.html"

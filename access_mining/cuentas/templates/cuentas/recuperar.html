@@ -1,0 +1,11 @@
+{% extends "base/base.html" %}
+{% block titulo %}Recuperar contrasena{% endblock %}
+{% block contenido %}
+<div class="row justify-content-center"><div class="col-md-5"><div class="card shadow-sm"><div class="card-body p-4">
+  <h1 class="h4 mb-3">Recuperar contrasena</h1>
+  <form method="post">{% csrf_token %}
+    <div class="row">{% include "base/_form.html" with col="col-12" %}</div>
+    <button class="btn btn-primary w-100">Enviar enlace</button>
+  </form>
+</div></div></div></div>
+{% endblock %}

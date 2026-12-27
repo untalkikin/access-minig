@@ -1,0 +1,9 @@
+{% extends "base/base.html" %}
+{% block titulo %}Cuenta lista{% endblock %}
+{% block contenido %}
+<div class="text-center py-5">
+  <i class="bi bi-check-circle fs-1 text-success"></i>
+  <h1 class="h4 mt-3">Tu contrasena quedo guardada</h1>
+  <a class="btn btn-primary mt-2" href="{% url 'bases:login' %}">Iniciar sesion</a>
+</div>
+{% endblock %}

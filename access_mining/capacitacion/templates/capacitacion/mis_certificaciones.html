@@ -1,0 +1,31 @@
+{% extends "base/base.html" %}
+{% block titulo %}Mis pases QR{% endblock %}
+{% block contenido %}
+<h1 class="h3">Mis pases de acceso</h1>
+<p class="text-muted">Muestra el codigo en caseta junto con una identificacion oficial.</p>
+<div class="row g-3">
+{% for cert in certificaciones %}
+  <div class="col-md-6 col-lg-4">
+    <div class="card shadow-sm h-100 text-center"><div class="card-body">
+      <h2 class="h6">{{ cert.curso }}</h2>
+      {% if cert.vigente %}
+        <img src="{% url 'api:certificacion-qr-png' cert.pk %}" alt="Codigo QR de acceso" class="img-fluid my-2" style="max-width:240px">
+        <div><span class="badge text-bg-success">Vigente hasta {{ cert.vence|date:"d/m/Y" }}</span></div>
+      {% else %}
+        <div class="my-4"><span class="badge text-bg-danger">{{ cert.estado.label }}</span></div>
+      {% endif %}
+      <div class="small text-muted mt-2">Folio {{ cert.folio }} &middot; calificacion {{ cert.calificacion|floatformat:0 }}</div>
+      {% if cert.vigente %}
+      <form method="post" action="{% url 'capacitacion:reenviar' cert.pk %}" class="mt-3 d-flex gap-2 justify-content-center">
+        {% csrf_token %}
+        <button class="btn btn-sm btn-outline-primary">Reenviar a mi correo</button>
+        <button class="btn btn-sm btn-outline-danger" name="nuevo" value="1" onclick="return confirm('Se generara un QR nuevo y el anterior dejara de funcionar. Continuar?');" title="Usalo si alguien mas tiene una copia de tu QR">Generar nuevo</button>
+      </form>
+      {% endif %}
+    </div></div>
+  </div>
+{% empty %}
+  <p class="text-muted">Aun no tienes pases. <a href="{% url 'capacitacion:mis_cursos' %}">Toma tu capacitacion</a>.</p>
+{% endfor %}
+</div>
+{% endblock %}

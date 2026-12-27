@@ -1,0 +1,6 @@
+{% extends "base/correo.html" %}
+{% block contenido %}
+<p>Hola {{ empresa.responsable.first_name }},</p>
+<p>Recibimos la solicitud de registro de <strong>{{ empresa.razon_social }}</strong> (RFC {{ empresa.rfc }}) como proveedor de {{ mina.nombre }}.</p>
+<p>Te avisaremos por este medio cuando sea revisada.</p>
+{% endblock %}
